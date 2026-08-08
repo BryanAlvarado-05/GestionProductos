@@ -1,0 +1,71 @@
+﻿@page "/productos"
+@using GestionProductos.Class.Producto
+@inject ProductoService ProductoService
+@inject IJSRuntime JS
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Gestión de Productos</h3>
+    <a href="/productos/nuevo" class="btn btn-primary">Nuevo Producto</a>
+</div>
+
+<!-- Componente de Búsqueda -->
+<div class="mb-3 d-flex gap-2">
+    <input type="text" class="form-control" placeholder="Buscar por nombre o categoría..."
+           @bind="textoBusqueda" @bind:event="oninput" />
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var prod in ProductosFiltrados)
+        {
+            <tr>
+                <td>@prod.Id</td>
+                <td>@prod.Nombre</td>
+                <td>@prod.Categoria</td>
+                <td>@prod.Precio.ToString("C")</td>
+                <td>@prod.Stock</td>
+                <td>
+                    <a href="/productos/editar/@prod.Id" class="btn btn-warning btn-sm">Editar</a>
+                    <button class="btn btn-danger btn-sm" @onclick="() => EliminarConConfirmacion(prod.Id)">Eliminar</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<ProductoListCLS> lista = new();
+    private string textoBusqueda = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        lista = await ProductoService.listaProductos();
+    }
+
+    private IEnumerable<ProductoListCLS> ProductosFiltrados =>
+        string.IsNullOrWhiteSpace(textoBusqueda)
+            ? lista
+            : lista.Where(p =>
+                (p.Nombre != null && p.Nombre.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase)) ||
+                (p.Categoria != null && p.Categoria.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase)));
+
+    private async Task EliminarConConfirmacion(int id)
+    {
+        bool confirmado = await JS.InvokeAsync<bool>("confirm", "¿Está seguro de que desea eliminar este producto?");
+        if (confirmado)
+        {
+            ProductoService.eliminarProducto(id);
+            lista = await ProductoService.listaProductos(); // Refresco de interfaz
+        }
+    }
+}

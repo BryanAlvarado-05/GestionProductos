@@ -1,0 +1,61 @@
+﻿@page "/productos/editar/{id:int}"
+@using GestionProductos.Class.Producto
+@inject ProductoService productoService
+@inject NavigationManager navigationManager
+
+<h1>Editar Producto</h1>
+<hr />
+
+<EditForm Model="@oProducto" OnValidSubmit="guardar">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label class="form-label">Nombre</label>
+        <InputText class="form-control" @bind-Value="oProducto.Nombre" />
+        <ValidationMessage For="@(() => oProducto.Nombre)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Categoría</label>
+        <InputText class="form-control" @bind-Value="oProducto.Categoria" />
+        <ValidationMessage For="@(() => oProducto.Categoria)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Precio</label>
+        <InputNumber class="form-control" @bind-Value="oProducto.Precio" />
+        <ValidationMessage For="@(() => oProducto.Precio)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Stock</label>
+        <InputNumber class="form-control" @bind-Value="oProducto.Stock" />
+        <ValidationMessage For="@(() => oProducto.Stock)" />
+    </div>
+
+    <button class="btn btn-success" type="submit">Guardar</button>
+    <button class="btn btn-secondary" type="button" @onclick="regresar">Volver</button>
+</EditForm>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    public ProductoListCLS oProducto { get; set; } = new ProductoListCLS();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        oProducto = await productoService.recuperarProductoId(id);
+    }
+
+    private void guardar()
+    {
+        productoService.actualizarProducto(oProducto);
+        navigationManager.NavigateTo("/productos");
+    }
+
+    private void regresar()
+    {
+        navigationManager.NavigateTo("/productos");
+    }
+}
